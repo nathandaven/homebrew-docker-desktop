@@ -6,7 +6,7 @@
 # tarball. Run it before the first release, and after every rebuild.
 cask "docker-desktop" do
   version "0.3.3"
-  sha256 "5928c2ac4b141ea8c741e1cbe8c7570d0464c7dc3b3aa1d29eb9331b83699c07"
+  sha256 "c8239470bb793384ff379e10cbb8836a704ef4f24deca05cc63884edd990da8a"
 
   url "https://github.com/nathandaven/homebrew-docker-desktop/releases/download/v#{version}/Docker-Desktop-#{version}-arm64.tar.gz"
   name "Docker Desktop"
@@ -56,6 +56,8 @@ cask "docker-desktop" do
           "-c",
           'for k in "$@"; do [ -x "$k" ] && exec "$k" setup --uninstall; done',
           "sh",
+          "#{appdir}/Docker Desktop.app/Contents/MacOS/Docker Desktop",
+          "#{staged_path}/Docker Desktop.app/Contents/MacOS/Docker Desktop",
           "#{appdir}/Docker Desktop.app/Contents/MacOS/kiri",
           "#{staged_path}/Docker Desktop.app/Contents/MacOS/kiri",
         ],
