@@ -5,8 +5,8 @@
 # `version` and `sha256` are rewritten by scripts/sync-cask.sh from a built
 # tarball. Run it before the first release, and after every rebuild.
 cask "docker-desktop" do
-  version "0.0.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  version "0.3.3"
+  sha256 "9cd2d7ea3ccad99977ead1285dd98a5723a5404a7baa0a1552a6344d3786a3b7"
 
   url "https://github.com/nathandaven/homebrew-docker-desktop/releases/download/v#{version}/Docker-Desktop-#{version}-arm64.tar.gz"
   name "Docker Desktop"
