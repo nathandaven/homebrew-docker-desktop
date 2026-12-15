@@ -1,60 +1,95 @@
-# Kiri for Homebrew
+# Kiri for Homebrew, installing Docker Desktop
 
-The Homebrew tap for [Kiri](https://runkiri.com), the container runtime that works with the Docker CLI, Compose and buildx.
+The Homebrew tap for [nathandaven/kiri](https://github.com/nathandaven/kiri), a
+fork of [Kiri](https://github.com/libracoder/kiri) whose app is named Docker
+Desktop and carries the `com.docker.docker` bundle identifier.
+
+The tap and the cask keep different names on purpose. Brew files the cask as
+`kiri`, so `brew list --cask` prints `kiri` and every upgrade and uninstall uses
+that token. The app it drops in place is `/Applications/Docker Desktop.app`.
+`brew info` prints the name `Docker Desktop`, taken from the cask's `name` line.
+`brew leaves` never lists a cask, since it reports formulae that nothing else
+depends on.
 
 ## Desktop app (cask)
 
 ```sh
-brew install --cask libracoder/kiri/kiri
+brew install --cask nathandaven/docker-desktop/kiri
 ```
 
-This installs `Kiri.app` into `/Applications`, the same signed app as the DMG on the [releases page](https://github.com/libracoder/kiri/releases). Opening Kiri sets up the `kiri` Docker context and keeps itself up to date.
+Use the full name. `homebrew-cask` ships a cask called `kiri` too, the upstream
+app, and an unqualified `brew install --cask kiri` resolves to that one even
+after this tap is tapped.
 
-To remove the desktop app:
+The install puts `Docker Desktop.app` in `/Applications`. Opening it runs `kiri
+setup`, which adds the `kiri` docker context, links the CLI into your shell
+profile and starts the engine at login.
+
+The build is signed ad hoc, not with a Developer ID, and it is not notarized.
+`spctl -a` rejects it and Apple does not vouch for it. Homebrew fetches the
+tarball with curl, which sets no quarantine bit, and macOS runs unquarantined
+apps without asking. Copy it to another Mac by hand and you own that prompt.
+
+## Version and sha256
+
+The cask in this repository carries the version and checksum of one built
+tarball. Build and publish first, then point the cask at it:
 
 ```sh
-brew uninstall --cask kiri         # the app
-brew uninstall --zap --cask kiri   # the app, Kiri's setup, and its images and volumes
+cd ~/Developer/github.com/nathandaven/kiri
+cargo xtask release                      # target/Docker-Desktop-<version>-arm64.tar.gz
+scripts/sync-cask.sh target/Docker-Desktop-<version>-arm64.tar.gz
 ```
 
-## Headless CLI and engine (formula)
+The script reads the version from the file name, writes it and the SHA-256 into
+`Casks/kiri.rb`, and prints the `gh release create` command for the tag the cask
+expects. The workspace version in `Cargo.toml` is `0.0.0` in a plain checkout,
+so bump `[workspace.package] version` before a release, the way
+[RELEASES.md](https://github.com/nathandaven/kiri/blob/main/RELEASES.md)
+describes for tagged builds.
 
-For terminal-only workflows managed with `brew services`:
+## Updating
+
+A fork ships no update feed, so the app never updates itself and `brew` owns
+every update. After `sync-cask.sh` and a push:
 
 ```sh
-brew install libracoder/kiri/kiri
-brew services start kiri
-kiri setup --use --no-agent
+brew update
+brew upgrade --cask kiri
 ```
 
-This installs the signed bundle under Homebrew's prefix (`$(brew --prefix)/opt/kiri/libexec/Kiri.app`), links `kiri` onto `PATH`, and manages `kiri daemon` through `brew services`. Updates come through `brew upgrade kiri`.
+`brew upgrade` only moves when the version string changes. For a rebuild of the
+same version, `brew reinstall --cask kiri` picks up the new tarball.
 
-To remove the formula:
+## Uninstalling
 
 ```sh
-kiri setup --uninstall
-brew services stop kiri
-brew uninstall kiri
+brew uninstall --cask kiri          # the app
+brew uninstall --zap --cask kiri    # plus setup, images and volumes
 ```
 
-Note: the cask and the formula both manage the Kiri engine, so install one or the other.
+Zap runs `kiri setup --uninstall` first, which removes the docker context, the
+shell profile lines, the resolver and the launchd jobs, then deletes the helper
+files. Without `--zap`, the setup side survives, and so does
+`~/Library/Application Support/Kiri`, where the images, volumes and VM disk
+live.
 
-## Kiri Forge
+## Installing next to Docker Desktop
 
-[Kiri Forge](https://runkiri.com/forge/) is Kiri's image builder. It builds your Dockerfiles from one binary, with no daemon.
+Both apps are `Docker Desktop.app`, so Homebrew refuses to install over an
+existing copy. Remove the real one first:
 
 ```sh
-brew install libracoder/kiri/forge
+brew uninstall --cask docker-desktop
 ```
 
-This installs the `kfg` command, and `kiri-forge`, which is the same program under its long name. The files are the signed ones from the [releases page](https://github.com/libracoder/kiri-forge/releases). Homebrew lists it as `kiri-forge`; `forge` and `kfg` are other names for the same formula.
+`brew install --cask --force nathandaven/docker-desktop/kiri` overwrites the
+app instead, which leaves Docker Desktop's own uninstaller unable to find it
+later.
 
-To remove it:
+## Credits
 
-```sh
-brew uninstall kiri-forge
-```
-
-Problems with Kiri Forge go to [libracoder/kiri-forge](https://github.com/libracoder/kiri-forge/issues).
-
-Problems with Kiri itself go to [libracoder/kiri](https://github.com/libracoder/kiri/issues). Problems with the tap go here.
+The engine, the guest and the packaging are Kiri, Apache-2.0, from
+[libracoder/kiri](https://github.com/libracoder/kiri). Problems with this build
+go to [nathandaven/kiri/issues](https://github.com/nathandaven/kiri/issues).
+Problems with the tap go here.

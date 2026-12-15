@@ -1,42 +1,51 @@
+# the token stays `kiri`, so brew files it as kiri: `brew list --cask`, `brew
+# upgrade kiri`, `brew uninstall kiri`. The app it installs is Docker Desktop.app,
+# built from nathandaven/kiri, where the bundle identifier is com.docker.docker.
+# The launchd labels, the helper paths and the data folder keep their dev.kiri.*
+# and Kiri names, so the uninstall and zap stanzas below match what `kiri setup`
+# writes. Install it by the full name: nathandaven/docker-desktop/kiri.
+#
+# `version` and `sha256` are rewritten by scripts/sync-cask.sh from a built
+# tarball. Run it before the first release, and after every rebuild.
 cask "kiri" do
-  arch arm: "arm64", intel: "x86_64"
+  version "0.0.0"
+  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
 
-  version "0.3.3"
-  sha256 arm:   "9fa1a79908d6f719a1070e471db1b5320834841bd7a025b0222cbe627d0ed85b",
-         intel: "441ebc9aa15e74fb92dfa91061f0a6a755704d2769bdb193f15b7db502154f68"
-
-  url "https://github.com/libracoder/kiri/releases/download/v#{version}/Kiri-#{version}-#{arch}.dmg"
-  name "Kiri"
-  desc "Container runtime compatible with the Docker CLI, Compose and buildx"
-  homepage "https://runkiri.com/"
+  url "https://github.com/nathandaven/kiri/releases/download/v#{version}/Docker-Desktop-#{version}-arm64.tar.gz"
+  name "Docker Desktop"
+  desc "Container runtime for macOS that speaks the Docker API, CLI, Compose and buildx"
+  homepage "https://github.com/nathandaven/kiri"
 
   livecheck do
     url :url
     strategy :github_latest
   end
 
-  auto_updates true
-  depends_on macos: ">= :monterey"
+  depends_on arch: :arm64
+  depends_on macos: :monterey
 
-  app "Kiri.app"
+  app "Docker Desktop.app"
 
+  # the window and the engine it starts at login. Software renders both:
+  # the engine is a LaunchAgent in ~/Library/LaunchAgents.
   uninstall launchctl: "dev.kiri.daemon",
-            quit:      "dev.kiri.app"
+            quit:      "com.docker.docker"
 
-  # `kiri setup --uninstall` takes back what `kiri setup` added: the PATH lines,
-  # the docker context and builder, /var/run/docker.sock, the resolver and
-  # /usr/local/bin/kiri. Only on zap, as Homebrew runs `uninstall` on reinstall.
-  # It runs first, in one pass; `launchctl` and `delete` are the backup.
-  # By the time zap runs, Homebrew may already have moved Kiri.app out of the
-  # Applications folder into its own copy, so run whichever kiri is there.
+  # `kiri setup --uninstall` takes back what `kiri setup` added: the PATH
+  # lines, the docker context and builder, /var/run/docker.sock, the resolver
+  # and /usr/local/bin/kiri. Only on zap, since Homebrew runs `uninstall` on
+  # reinstall too. It runs first, in one pass, and the launchctl and delete
+  # entries are the backup. By the time zap runs, Homebrew may already have
+  # moved the app out of /Applications into its own copy, so run whichever
+  # kiri is there.
   zap early_script: {
         executable:   "/bin/sh",
         args:         [
           "-c",
           'for k in "$@"; do [ -x "$k" ] && exec "$k" setup --uninstall; done',
           "sh",
-          "#{appdir}/Kiri.app/Contents/MacOS/kiri",
-          "#{staged_path}/Kiri.app/Contents/MacOS/kiri",
+          "#{appdir}/Docker Desktop.app/Contents/MacOS/kiri",
+          "#{staged_path}/Docker Desktop.app/Contents/MacOS/kiri",
         ],
         must_succeed: false,
       },
@@ -46,20 +55,28 @@ cask "kiri" do
       ],
       delete:       [
         "/etc/resolver/kiri.local",
+        "/Library/LaunchDaemons/dev.kiri.docker-socket.plist",
+        "/Library/LaunchDaemons/dev.kiri.usb.plist",
+        "/Library/PrivilegedHelperTools/dev.kiri.docker-socket",
         "/Library/PrivilegedHelperTools/dev.kiri.usb",
         "/Library/PrivilegedHelperTools/dev.kiri.usb.source",
       ],
       trash:        [
         "~/.kiri",
         "~/Library/Application Support/Kiri",
-        "~/Library/Caches/dev.kiri.app",
+        "~/Library/Caches/com.docker.docker",
         "~/Library/Caches/Kiri",
         "~/Library/LaunchAgents/dev.kiri.daemon.plist",
-        "~/Library/WebKit/dev.kiri.app",
+        "~/Library/WebKit/com.docker.docker",
       ]
 
   caveats <<~EOS
-    `brew reinstall` and `brew upgrade --greedy` stop the Kiri engine, and it
-    won't start at login until you open Kiri again.
+    This build is signed ad hoc, not with a Developer ID, and it is not
+    notarized. Homebrew downloads it with curl, which adds no quarantine bit,
+    so it opens. An uninstall and reinstall that leaves the quarantine bit on
+    needs Allow Anyway in System Settings, Privacy and Security.
+
+    `brew reinstall` and `brew upgrade --greedy` stop the engine, and it will
+    not start at login until you open Docker Desktop again.
   EOS
 end
