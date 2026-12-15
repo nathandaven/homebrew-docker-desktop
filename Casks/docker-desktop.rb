@@ -6,7 +6,7 @@
 # tarball. Run it before the first release, and after every rebuild.
 cask "docker-desktop" do
   version "0.3.3"
-  sha256 "9cd2d7ea3ccad99977ead1285dd98a5723a5404a7baa0a1552a6344d3786a3b7"
+  sha256 "5cd0ddc92da7e6caf767f80bd70de67ba245b0ca839d2af9e173415f0d87c775"
 
   url "https://github.com/nathandaven/homebrew-docker-desktop/releases/download/v#{version}/Docker-Desktop-#{version}-arm64.tar.gz"
   name "Docker Desktop"
