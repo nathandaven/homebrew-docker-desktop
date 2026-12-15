@@ -7,7 +7,7 @@
 # then commit, push, and `brew update` on any Mac that installs from the tap.
 set -euo pipefail
 
-cask="$(dirname "$0")/../Casks/kiri.rb"
+cask="$(dirname "$0")/../Casks/docker-desktop.rb"
 tarball="${1:?usage: scripts/sync-cask.sh <Docker-Desktop-<version>-arm64.tar.gz>}"
 
 [[ -f "${tarball}" ]] || {
@@ -30,6 +30,6 @@ V="${version}" S="${sha}" perl -0pi -e 's/^  version ".*"$/  version "$ENV{V}"/m
 echo "cask now: version ${version}, sha256 ${sha}"
 echo
 echo "next:"
-echo "  gh release create v${version} --repo nathandaven/kiri --title v${version} ${tarball}"
-echo "  brew audit --cask --online $(cd "$(dirname "${cask}")/.." && pwd)/Casks/kiri.rb"
+echo "  gh release create v${version} --repo nathandaven/homebrew-docker-desktop --title v${version} ${tarball}"
+echo "  brew audit --cask --online $(cd "$(dirname "${cask}")/.." && pwd)/Casks/docker-desktop.rb"
 echo "  git add -A && git commit -m 'docker-desktop ${version}' && git push"
