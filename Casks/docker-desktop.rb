@@ -6,7 +6,7 @@
 # tarball. Run it before the first release, and after every rebuild.
 cask "docker-desktop" do
   version "0.3.3"
-  sha256 "5cd0ddc92da7e6caf767f80bd70de67ba245b0ca839d2af9e173415f0d87c775"
+  sha256 "5928c2ac4b141ea8c741e1cbe8c7570d0464c7dc3b3aa1d29eb9331b83699c07"
 
   url "https://github.com/nathandaven/homebrew-docker-desktop/releases/download/v#{version}/Docker-Desktop-#{version}-arm64.tar.gz"
   name "Docker Desktop"
@@ -37,7 +37,10 @@ cask "docker-desktop" do
   end
 
   # the window, and the engine agent it starts at login
-  uninstall launchctl: "dev.kiri.daemon",
+  uninstall launchctl: [
+              "com.docker.docker.agent",
+              "dev.kiri.daemon",
+            ],
             quit:      "com.docker.docker"
 
   # `setup --uninstall` takes back what setup added: the PATH lines, the
@@ -59,11 +62,18 @@ cask "docker-desktop" do
         must_succeed: false,
       },
       launchctl:    [
+        "com.docker.docker.socket",
+        "com.docker.docker.usb",
         "dev.kiri.docker-socket",
         "dev.kiri.usb",
       ],
       delete:       [
         "/etc/resolver/kiri.local",
+        "/Library/LaunchDaemons/com.docker.docker.socket.plist",
+        "/Library/LaunchDaemons/com.docker.docker.usb.plist",
+        "/Library/PrivilegedHelperTools/com.docker.docker.socket",
+        "/Library/PrivilegedHelperTools/com.docker.docker.usb",
+        "/Library/PrivilegedHelperTools/com.docker.docker.usb.source",
         "/Library/LaunchDaemons/dev.kiri.docker-socket.plist",
         "/Library/LaunchDaemons/dev.kiri.usb.plist",
         "/Library/PrivilegedHelperTools/dev.kiri.docker-socket",
