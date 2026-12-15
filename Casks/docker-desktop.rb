@@ -23,6 +23,16 @@ cask "docker-desktop" do
 
   app "Docker Desktop.app"
 
+  # Homebrew marks every download quarantined, and Gatekeeper then refuses this
+  # bundle: it is signed ad hoc, so there is no notarization ticket to check and
+  # the only button it offers is Trash. Clearing the bit after the move is what
+  # makes `brew install` enough, with no --no-quarantine to remember.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args:         ["-dr", "com.apple.quarantine", "#{appdir}/Docker Desktop.app"],
+                   must_succeed: false
+  end
+
   # the window, and the engine agent it starts at login
   uninstall launchctl: "dev.kiri.daemon",
             quit:      "com.docker.docker"
@@ -68,9 +78,10 @@ cask "docker-desktop" do
 
   caveats <<~EOS
     This build is signed ad hoc, not with a Developer ID, and it is not
-    notarized. Homebrew downloads it with curl, which adds no quarantine bit,
-    so it opens. A copy that picks up the quarantine bit needs Allow Anyway in
-    System Settings, Privacy and Security.
+    notarized. The cask clears the quarantine bit Homebrew puts on its
+    downloads, so the installed app opens. A copy that reaches another Mac by
+    browser needs Allow Anyway in System Settings, Privacy and Security, and
+    copying the app by hand keeps whatever bit it already carries.
 
     `brew reinstall` and `brew upgrade --greedy` stop the engine, and it will
     not start at login until you open the app again.
