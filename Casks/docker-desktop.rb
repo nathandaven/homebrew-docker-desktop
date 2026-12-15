@@ -23,14 +23,17 @@ cask "docker-desktop" do
 
   app "Docker Desktop.app"
 
-  # Homebrew marks every download quarantined, and Gatekeeper then refuses this
+  # homebrew marks every download quarantined, and Gatekeeper then refuses this
   # bundle: it is signed ad hoc, so there is no notarization ticket to check and
   # the only button it offers is Trash. Clearing the bit after the move is what
   # makes `brew install` enough, with no --no-quarantine to remember.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args:         ["-dr", "com.apple.quarantine", "#{appdir}/Docker Desktop.app"],
-                   must_succeed: false
+  # must_succeed: false is load-bearing, since xattr exits 1 when the bit is
+  # already gone and the flag without it fails the install.
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:         ["-dr", "com.apple.quarantine", "{{appdir}}/Docker Desktop.app"],
+        must_succeed: false,
+        print_stderr: false
   end
 
   # the window, and the engine agent it starts at login
