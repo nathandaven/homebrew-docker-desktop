@@ -13,7 +13,7 @@ cask "kiri" do
 
   url "https://github.com/nathandaven/kiri/releases/download/v#{version}/Docker-Desktop-#{version}-arm64.tar.gz"
   name "Docker Desktop"
-  desc "Container runtime for macOS that speaks the Docker API, CLI, Compose and buildx"
+  desc "Container runtime that speaks the Docker API, CLI, Compose and buildx"
   homepage "https://github.com/nathandaven/kiri"
 
   livecheck do
