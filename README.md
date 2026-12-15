@@ -22,9 +22,11 @@ docker context, links the CLI into your shell profile and starts the engine at
 login.
 
 The build is signed ad hoc, not with a Developer ID, and it is not notarized.
-`spctl -a` rejects it and Apple does not vouch for it. Homebrew fetches the
-tarball with curl, which sets no quarantine bit, and macOS runs unquarantined
-apps without asking. Copy it to another Mac by hand and you own that prompt.
+`spctl -a` rejects it and Apple does not vouch for it. Homebrew marks its own
+downloads quarantined, and Gatekeeper refuses a quarantined app that has no
+ticket to check, offering only the Trash. The cask therefore clears the bit
+after it moves the app into place, which is what makes a plain `brew install`
+enough. Copy the app to another Mac by hand and you carry that prompt with it.
 
 ## Version and sha256
 
