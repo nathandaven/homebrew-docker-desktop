@@ -14,12 +14,14 @@ depends on.
 ## Desktop app (cask)
 
 ```sh
+brew trust nathandaven/docker-desktop
 brew install --cask nathandaven/docker-desktop/kiri
 ```
 
-Use the full name. `homebrew-cask` ships a cask called `kiri` too, the upstream
-app, and an unqualified `brew install --cask kiri` resolves to that one even
-after this tap is tapped.
+Homebrew 7 refuses to load a cask from a tap it has not trusted, so the `trust`
+line comes first, once per Mac. Use the full cask name too. `homebrew-cask`
+ships a cask called `kiri`, the upstream app, and an unqualified `brew install
+--cask kiri` resolves to that one even after this tap is tapped.
 
 The install puts `Docker Desktop.app` in `/Applications`. Opening it runs `kiri
 setup`, which adds the `kiri` docker context, links the CLI into your shell
