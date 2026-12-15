@@ -26,7 +26,20 @@ The build is signed ad hoc, not with a Developer ID, and it is not notarized.
 downloads quarantined, and Gatekeeper refuses a quarantined app that has no
 ticket to check, offering only the Trash. The cask therefore clears the bit
 after it moves the app into place, which is what makes a plain `brew install`
-enough. Copy the app to another Mac by hand and you carry that prompt with it.
+enough.
+
+Homebrew no longer has a `--no-quarantine` flag (`Error: invalid option`). Its
+postflight does the same thing today. For a copy that arrived some other way,
+such as a tarball unzipped by hand or an app copied off another Mac, clear the
+bit yourself:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/Docker Desktop.app"
+```
+
+After that the app opens with no prompt, since Gatekeeper only assesses
+quarantined files. Reinstalling through `brew` reintroduces the bit and the
+postflight clears it again.
 
 ## Version and sha256
 
